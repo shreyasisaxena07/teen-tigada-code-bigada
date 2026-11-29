@@ -1,0 +1,224 @@
+{
+  "started": "2026-11-29T21:50:14",
+  "steps": [
+    {
+      "scenario": "normal",
+      "sensor_reading": {
+        "irrigation_status": "OFF",
+        "moisture_change": -0.3,
+        "rainfall_probability": 10,
+        "simulated": true,
+        "soil_moisture": 34.7,
+        "temperature": 29,
+        "timestamp": "2026-11-29T21:50:14",
+        "water_flow": 0.0
+      },
+      "agent_result": {
+        "action": "Irrigation ON",
+        "decision": "Start irrigation",
+        "observation": "Soil dry and no rain expected",
+        "result": "Successful",
+        "scenario": "normal",
+        "water_saved_litres": 0,
+        "water_used_litres": 0.0
+      }
+    },
+    {
+      "scenario": "excessive_irrigation",
+      "sensor_reading": {
+        "irrigation_status": "ON",
+        "moisture_change": 0.28,
+        "rainfall_probability": 5,
+        "simulated": true,
+        "soil_moisture": 85.3,
+        "temperature": 28,
+        "timestamp": "2026-11-29T21:50:18",
+        "water_flow": 24.3
+      },
+      "agent_result": {
+        "action": "Irrigation OFF",
+        "decision": "Stop excessive irrigation",
+        "observation": "Soil moisture already sufficient",
+        "result": "Successful",
+        "scenario": "excessive_irrigation",
+        "water_saved_litres": 80,
+        "water_used_litres": 121.5
+      }
+    },
+    {
+      "scenario": "expected_rainfall",
+      "sensor_reading": {
+        "irrigation_status": "ON",
+        "moisture_change": 0.22,
+        "rainfall_probability": 90,
+        "simulated": true,
+        "soil_moisture": 75.2,
+        "temperature": 27,
+        "timestamp": "2026-11-29T21:50:22",
+        "water_flow": 11.0
+      },
+      "agent_result": {
+        "action": "Irrigation OFF",
+        "decision": "Postpone irrigation",
+        "observation": "Soil already moist and rain expected",
+        "result": "Successful",
+        "scenario": "expected_rainfall",
+        "water_saved_litres": 120,
+        "water_used_litres": 55.0
+      }
+    },
+    {
+      "scenario": "possible_leakage",
+      "sensor_reading": {
+        "irrigation_status": "ON",
+        "moisture_change": 0.03,
+        "rainfall_probability": 5,
+        "simulated": true,
+        "soil_moisture": 30.0,
+        "temperature": 29,
+        "timestamp": "2026-11-29T21:50:26",
+        "water_flow": 30.4
+      },
+      "agent_result": {
+        "action": "Irrigation OFF",
+        "decision": "Possible leak: stop zone",
+        "observation": "High flow but soil moisture not rising",
+        "result": "Successful",
+        "scenario": "possible_leakage",
+        "water_saved_litres": 0,
+        "water_used_litres": 152.0
+      }
+    },
+    {
+      "scenario": "dry_field",
+      "sensor_reading": {
+        "irrigation_status": "OFF",
+        "moisture_change": -0.3,
+        "rainfall_probability": 10,
+        "simulated": true,
+        "soil_moisture": 19.7,
+        "temperature": 30,
+        "timestamp": "2026-11-29T21:50:30",
+        "water_flow": 0.0
+      },
+      "agent_result": {
+        "action": "Irrigation ON",
+        "decision": "Start irrigation",
+        "observation": "Soil dry and no rain expected",
+        "result": "Successful",
+        "scenario": "dry_field",
+        "water_saved_litres": 0,
+        "water_used_litres": 0.0
+      }
+    },
+    {
+      "scenario": "kill_switch",
+      "agent_result": {
+        "error": "Kill switch active"
+      }
+    }
+  ],
+  "audit_log": [
+    {
+      "action": "Irrigation OFF",
+      "decision": "Kill switch",
+      "id": 6,
+      "observation": "Emergency stop pressed",
+      "raw": "{\"observation\": \"Emergency stop pressed\", \"decision\": \"Kill switch\", \"action\": \"Irrigation OFF\", \"result\": \"Successful\"}",
+      "result": "Successful",
+      "scenario": null,
+      "time": "2026-11-29T21:50:34",
+      "water_saved_litres": 0.0,
+      "water_used_litres": 0.0
+    },
+    {
+      "action": "Irrigation ON",
+      "decision": "Start irrigation",
+      "id": 5,
+      "observation": "Soil dry and no rain expected",
+      "raw": "{\"scenario\": \"dry_field\", \"observation\": \"Soil dry and no rain expected\", \"decision\": \"Start irrigation\", \"action\": \"Irrigation ON\", \"result\": \"Successful\", \"water_used_litres\": 0.0, \"water_saved_litres\": 0}",
+      "result": "Successful",
+      "scenario": "dry_field",
+      "time": "2026-11-29T21:50:30",
+      "water_saved_litres": 0.0,
+      "water_used_litres": 0.0
+    },
+    {
+      "action": "Irrigation OFF",
+      "decision": "Possible leak: stop zone",
+      "id": 4,
+      "observation": "High flow but soil moisture not rising",
+      "raw": "{\"scenario\": \"possible_leakage\", \"observation\": \"High flow but soil moisture not rising\", \"decision\": \"Possible leak: stop zone\", \"action\": \"Irrigation OFF\", \"result\": \"Successful\", \"water_used_litres\": 152.0, \"water_saved_litres\": 0}",
+      "result": "Successful",
+      "scenario": "possible_leakage",
+      "time": "2026-11-29T21:50:26",
+      "water_saved_litres": 0.0,
+      "water_used_litres": 152.0
+    },
+    {
+      "action": "Irrigation OFF",
+      "decision": "Postpone irrigation",
+      "id": 3,
+      "observation": "Soil already moist and rain expected",
+      "raw": "{\"scenario\": \"expected_rainfall\", \"observation\": \"Soil already moist and rain expected\", \"decision\": \"Postpone irrigation\", \"action\": \"Irrigation OFF\", \"result\": \"Successful\", \"water_used_litres\": 55.0, \"water_saved_litres\": 120}",
+      "result": "Successful",
+      "scenario": "expected_rainfall",
+      "time": "2026-11-29T21:50:22",
+      "water_saved_litres": 120.0,
+      "water_used_litres": 55.0
+    },
+    {
+      "action": "Irrigation OFF",
+      "decision": "Stop excessive irrigation",
+      "id": 2,
+      "observation": "Soil moisture already sufficient",
+      "raw": "{\"scenario\": \"excessive_irrigation\", \"observation\": \"Soil moisture already sufficient\", \"decision\": \"Stop excessive irrigation\", \"action\": \"Irrigation OFF\", \"result\": \"Successful\", \"water_used_litres\": 121.5, \"water_saved_litres\": 80}",
+      "result": "Successful",
+      "scenario": "excessive_irrigation",
+      "time": "2026-11-29T21:50:18",
+      "water_saved_litres": 80.0,
+      "water_used_litres": 121.5
+    },
+    {
+      "action": "Irrigation ON",
+      "decision": "Start irrigation",
+      "id": 1,
+      "observation": "Soil dry and no rain expected",
+      "raw": "{\"scenario\": \"normal\", \"observation\": \"Soil dry and no rain expected\", \"decision\": \"Start irrigation\", \"action\": \"Irrigation ON\", \"result\": \"Successful\", \"water_used_litres\": 0.0, \"water_saved_litres\": 0}",
+      "result": "Successful",
+      "scenario": "normal",
+      "time": "2026-11-29T21:50:14",
+      "water_saved_litres": 0.0,
+      "water_used_litres": 0.0
+    }
+  ],
+  "alerts": [
+    {
+      "id": 2,
+      "level": "critical",
+      "message": "EMERGENCY STOP activated",
+      "time": "2026-11-29T21:50:34"
+    },
+    {
+      "id": 1,
+      "level": "critical",
+      "message": "Possible pipeline leak detected",
+      "time": "2026-11-29T21:50:26"
+    }
+  ],
+  "analytics": {
+    "abnormalities": 2,
+    "agent_cycles": 6,
+    "daily": [
+      {
+        "day": "2026-11-29",
+        "saved": 200.0,
+        "used": 328.5
+      }
+    ],
+    "estimated_water_saved_litres": 200.0,
+    "note": "Simulated readings; savings are estimates, not measurements.",
+    "total_water_used_litres": 328.5
+  },
+  "note": "Simulated readings. Water savings are estimates, not measurements."
+}
