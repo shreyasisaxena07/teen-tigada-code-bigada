@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchAgentDashboardData, sendControlAction } from "./api/client";
+import {
+  fetchLeakageSummary,
+  fetchLeakageReadings,
+  fetchSensorsAndOverview,
+  fetchAgentLogs,
+  fetchAnalytics,
+  sendControlAction,
+} from "./api/client";
 import HeaderControls from "./components/HeaderControls";
 import OverviewCards from "./components/OverviewCards";
 import LiveSensors from "./components/LiveSensors";
@@ -13,30 +20,23 @@ export default function App() {
   );
 
   const [systemState, setSystemState] = useState({
-    agentRunning: false,
-    killed: false,
-    simulated: true,
-    leakFlowThreshold: 20,
+    agentRunning: true,
     mode: "AUTO",
-    irrigationStatus: "OFF",
-    soilMoisture: 0,
-    temperature: 0,
-    rainfallProbability: 0,
-    waterFlow: 0,
-    totalWaterConsumed: 0,
-    estimatedWaterSaved: 0,
+    irrigationStatus: "ON",
+    soilMoisture: 35,
+    temperature: 29,
+    rainfallProbability: 80,
+    waterFlow: 25,
+    totalWaterConsumed: 1420,
+    estimatedWaterSaved: 485,
   });
 
-  const [alerts, setAlerts] = useState([]);
+  const [leakageSummary, setLeakageSummary] = useState(null);
+  const [leakageReadings, setLeakageReadings] = useState([]);
   const [agentLogs, setAgentLogs] = useState([]);
-  const [analytics, setAnalytics] = useState({
-    perCycleUsage: [],
-    wastageReduction: [],
-    irrigationHistory: [],
-  });
+  const [analytics, setAnalytics] = useState(null);
   const [backendConnected, setBackendConnected] = useState(false);
   const [busyAction, setBusyAction] = useState(false);
-  const [controlError, setControlError] = useState("");
   const [lastUpdated, setLastUpdated] = useState("");
 
   function handleThemeChange(newTheme) {
@@ -45,12 +45,21 @@ export default function App() {
   }
 
   const refreshAll = useCallback(async () => {
-    const data = await fetchAgentDashboardData();
-    setBackendConnected(data.connected);
-    setSystemState(data.systemState);
-    setAgentLogs(data.logs);
-    setAlerts(data.alerts);
-    setAnalytics(data.analytics);
+    const [summaryRes, readingsRes, sensorsData, logsData, analyticsData] =
+      await Promise.all([
+        fetchLeakageSummary(),
+        fetchLeakageReadings(),
+        fetchSensorsAndOverview(),
+        fetchAgentLogs(),
+        fetchAnalytics(),
+      ]);
+
+    setBackendConnected(summaryRes.ok || readingsRes.ok);
+    setLeakageSummary(summaryRes.data);
+    setLeakageReadings(readingsRes.readings);
+    setSystemState(sensorsData);
+    setAgentLogs(logsData);
+    setAnalytics(analyticsData);
     setLastUpdated(
       new Date().toLocaleTimeString([], {
         hour: "2-digit",
@@ -62,18 +71,17 @@ export default function App() {
 
   useEffect(() => {
     refreshAll();
-    const timer = setInterval(refreshAll, 3000);
+    const timer = setInterval(refreshAll, 4000);
     return () => clearInterval(timer);
   }, [refreshAll]);
 
   async function handleControlAction(action) {
     setBusyAction(true);
-    setControlError("");
     try {
-      await sendControlAction(action, systemState.irrigationStatus);
-      await refreshAll();
-    } catch (err) {
-      setControlError(err.message);
+      const updatedState = await sendControlAction(action);
+      setSystemState(updatedState);
+      const latestLogs = await fetchAgentLogs();
+      setAgentLogs(latestLogs);
     } finally {
       setBusyAction(false);
     }
@@ -94,15 +102,9 @@ export default function App() {
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        {controlError && (
-          <div className="p-3 rounded-xl bg-red-50 border border-red-300 text-xs font-semibold text-[#D00000]">
-            {controlError}
-          </div>
-        )}
-
         <OverviewCards
           systemState={systemState}
-          leakageSummary={{ possible_leak_alerts: alerts.length }}
+          leakageSummary={leakageSummary}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -110,18 +112,16 @@ export default function App() {
           <AgentActivity
             logs={agentLogs}
             agentRunning={systemState.agentRunning}
-            systemState={systemState}
-            leakAlerts={alerts.length}
+            leakAlerts={leakageSummary?.possible_leak_alerts ?? 0}
           />
         </div>
 
-                <LeakageDetection
-          alerts={alerts}
-          waterFlow={systemState.waterFlow}
-          leakFlowThreshold={systemState.leakFlowThreshold}
+        <LeakageDetection
+          summary={leakageSummary}
+          readings={leakageReadings}
+          onDataUpdated={refreshAll}
           theme={theme}
         />
-      
 
         <WaterAnalytics analytics={analytics} theme={theme} />
       </main>
