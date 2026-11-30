@@ -1,3 +1,4 @@
+import os
 import threading
 import time
 
@@ -277,4 +278,4 @@ if __name__ == "__main__":
     agent["running"] = True
     agent["thread"] = threading.Thread(target=loop, daemon=True)
     agent["thread"].start()
-    app.run(port=5001, debug=False)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5001)), debug=False)
