@@ -8,19 +8,16 @@
 [data-theme="ocean"] .bg-\[\#F1F8F3\],
 [data-theme="ocean"] .bg-\[\#F6FBF7\] { background-color: #ECFEFF; }
 [data-theme="ocean"] .bg-\[\#F6F8F5\] { background-color: #F0F9FF; }
-
 [data-theme="ocean"] .hover\:bg-\[\#2D6A4F\]:hover { background-color: #0369A1; }
 [data-theme="ocean"] .hover\:bg-\[\#52B788\]:hover { background-color: #06B6D4; }
 [data-theme="ocean"] .hover\:bg-\[\#387D5E\]:hover { background-color: #0284C7; }
 [data-theme="ocean"] .hover\:bg-\[\#B7E4C7\]:hover { background-color: #A5F3FC; }
 [data-theme="ocean"] .hover\:bg-\[\#D8F3DC\]:hover { background-color: #CFFAFE; }
-
 [data-theme="ocean"] .text-\[\#1B4332\] { color: #0C4A6E; }
 [data-theme="ocean"] .text-\[\#2D6A4F\] { color: #0284C7; }
 [data-theme="ocean"] .text-\[\#40916C\] { color: #06B6D4; }
 [data-theme="ocean"] .text-\[\#D8F3DC\] { color: #CFFAFE; }
 [data-theme="ocean"] .text-\[\#B7E4C7\] { color: #A5F3FC; }
-
 [data-theme="ocean"] .border-\[\#2D6A4F\] { border-color: #0284C7; }
 [data-theme="ocean"] .border-\[\#D8E2DC\] { border-color: #BAE6FD; }
 [data-theme="ocean"] .border-\[\#B7E4C7\] { border-color: #67E8F9; }
@@ -34,19 +31,16 @@
 [data-theme="navy"] .bg-\[\#F1F8F3\],
 [data-theme="navy"] .bg-\[\#F6FBF7\] { background-color: #F8FAFC; }
 [data-theme="navy"] .bg-\[\#F6F8F5\] { background-color: #FFFFFF; }
-
 [data-theme="navy"] .hover\:bg-\[\#2D6A4F\]:hover { background-color: #1E293B; }
 [data-theme="navy"] .hover\:bg-\[\#52B788\]:hover { background-color: #475569; }
 [data-theme="navy"] .hover\:bg-\[\#387D5E\]:hover { background-color: #334155; }
 [data-theme="navy"] .hover\:bg-\[\#B7E4C7\]:hover { background-color: #CBD5E1; }
 [data-theme="navy"] .hover\:bg-\[\#D8F3DC\]:hover { background-color: #E2E8F0; }
-
 [data-theme="navy"] .text-\[\#1B4332\] { color: #0F172A; }
 [data-theme="navy"] .text-\[\#2D6A4F\] { color: #1E293B; }
 [data-theme="navy"] .text-\[\#40916C\] { color: #475569; }
 [data-theme="navy"] .text-\[\#D8F3DC\] { color: #F8FAFC; }
 [data-theme="navy"] .text-\[\#B7E4C7\] { color: #CBD5E1; }
-
 [data-theme="navy"] .border-\[\#2D6A4F\] { border-color: #334155; }
 [data-theme="navy"] .border-\[\#D8E2DC\] { border-color: #CBD5E1; }
 [data-theme="navy"] .border-\[\#B7E4C7\] { border-color: #94A3B8; }
