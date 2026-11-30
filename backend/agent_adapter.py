@@ -1,67 +1,73 @@
 import sys
 import os
 
-# Lets this file find the agent folder that your teammate (Person 1) will create.
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 
 try:
-    from agent.agent import run_cycle  # the REAL agent from Person 1
+    from agent.irrigation_agent import AquaGuardAgent
+    _real_agent = AquaGuardAgent()
     USING_STUB = False
+
+    def run_cycle(sensor, weather, config):
+        """Bridge between backend/app.py and Person 1's AquaGuardAgent."""
+        sensor_data = {
+            "soil_moisture_pct": sensor.get("soil_moisture", 0),
+            "water_flow_lpm": sensor.get("water_flow", 0),
+            "moisture_change_pct": sensor.get("moisture_change", 0),
+            "irrigation_status": sensor.get("irrigation_status", "OFF"),
+            "zone_id": sensor.get("zone_id", "ZONE_01"),
+            "temperature_c": sensor.get("temperature", 25),
+        }
+        weather_data = {
+            "rainfall_probability_pct": weather.get("rainfall_probability", 0),
+        }
+
+        result = _real_agent.run_once(sensor_data, weather_data)
+
+        action = result.get("action")
+        verified = result.get("verification") == "ACTION_SUCCESSFUL"
+        irrigation_command = None
+        if verified:
+            if action == "START":
+                irrigation_command = "ON"
+            elif action in ("STOP", "STOP_AND_ALERT", "POSTPONE"):
+                irrigation_command = "OFF"
+
+        raw_alert = result.get("alert")
+        formatted_alert = None
+        if isinstance(raw_alert, dict):
+            formatted_alert = {
+                "level": str(raw_alert.get("level", "warning")).lower(),
+                "message": (
+                    raw_alert.get("message")
+                    or raw_alert.get("reason")
+                    or result.get("reason", "Alert triggered")
+                ),
+            }
+
+        saved = result.get("estimated_water_saved_litres", 0) or result.get(
+            "estimated_leak_water_prevented_litres", 0
+        )
+
+        return {
+            "observation": (
+                f"Moisture {sensor_data['soil_moisture_pct']}%, "
+                f"Rain {weather_data['rainfall_probability_pct']}%, "
+                f"Flow {sensor_data['water_flow_lpm']} L/min"
+            ),
+            "decision": f"{result.get('decision')}: {result.get('reason')}",
+            "irrigation_command": irrigation_command,
+            "alert": formatted_alert,
+            "estimated_water_saved_litres": saved,
+        }
+
 except ImportError:
     USING_STUB = True
 
     def run_cycle(sensor, weather, config):
-        """TEMPORARY agent so we can test. Person 1's real agent replaces this."""
-        m = sensor["soil_moisture"]
-        rain = weather["rainfall_probability"]
-        flow = sensor["water_flow"]
-
-        # Leak: high flow, moisture not rising, soil NOT already wet
-        if (
-            flow > config["leak_flow_threshold"]
-            and sensor["moisture_change"] < 2
-            and m < config["moisture_high"]
-        ):
-            return {
-                "observation": "High flow but soil moisture not rising",
-                "decision": "Possible leak: stop zone",
-                "irrigation_command": "OFF",
-                "alert": {"level": "critical", "message": "Possible pipeline leak detected"},
-                "estimated_water_saved_litres": 0,
-            }
-
-        # Rain expected and soil already moist
-        if m > config["moisture_high"] and rain > 60:
-            return {
-                "observation": "Soil already moist and rain expected",
-                "decision": "Postpone irrigation",
-                "irrigation_command": "OFF",
-                "alert": None,
-                "estimated_water_saved_litres": 120,
-            }
-
-        # Soil already moist, irrigation wasting water
-        if m > config["moisture_high"]:
-            return {
-                "observation": "Soil moisture already sufficient",
-                "decision": "Stop excessive irrigation",
-                "irrigation_command": "OFF",
-                "alert": None,
-                "estimated_water_saved_litres": 80,
-            }
-
-        # Soil dry and no rain
-        if m < config["moisture_low"] and rain < 30:
-            return {
-                "observation": "Soil dry and no rain expected",
-                "decision": "Start irrigation",
-                "irrigation_command": "ON",
-                "alert": None,
-                "estimated_water_saved_litres": 0,
-            }
-
+        """TEMPORARY agent if agent/ folder cannot be imported."""
         return {
-            "observation": "Conditions are fine",
+            "observation": "Stub fallback active",
             "decision": "No change",
             "irrigation_command": None,
             "alert": None,

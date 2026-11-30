@@ -101,11 +101,25 @@ def execute_cycle():
     return entry
 
 
+DEMO_ROTATION = [
+    "dry_field",
+    "expected_rainfall",
+    "excessive_irrigation",
+    "possible_leakage",
+    "normal",
+]
+
+
 def loop():
     """Runs the agent again and again in the background."""
+    step = 0
     while agent["running"] and not agent["killed"]:
         try:
+            if step > 0 and step % 3 == 0:
+                next_sc = DEMO_ROTATION[(step // 3) % len(DEMO_ROTATION)]
+                sensors.set_scenario(next_sc)
             execute_cycle()
+            step += 1
         except Exception as e:
             db.add_alert("critical", f"Agent error: {e}")
         time.sleep(CONFIG["cycle_seconds"])
@@ -219,6 +233,48 @@ def analytics():
 def logs():
     return jsonify(db.get_logs())
 
+@app.get("/dashboard")
+def dashboard():
 
+    sensor = latest["sensor"]
+
+    if not sensor:
+        sensor = sensors.get_sensor_data()
+
+    analytics = db.get_analytics()
+
+    alerts = db.get_alerts()
+
+    agent_state = {
+        "running": agent["running"],
+        "killed": agent["killed"]
+    }
+
+    return jsonify({
+
+        "soil_moisture":
+            sensor.get("soil_moisture", 0),
+
+        "irrigation_status":
+            sensor.get("irrigation_status", "OFF"),
+
+        "water_consumed":
+            analytics.get("total_water_used", 0),
+
+        "water_saved":
+            analytics.get("total_water_saved", 0),
+
+        "abnormalities":
+            len(alerts),
+
+        "agent_running":
+            agent_state["running"],
+
+        "agent_killed":
+            agent_state["killed"]
+    })
 if __name__ == "__main__":
+    agent["running"] = True
+    agent["thread"] = threading.Thread(target=loop, daemon=True)
+    agent["thread"].start()
     app.run(port=5001, debug=False)
