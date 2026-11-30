@@ -191,10 +191,7 @@ export async function sendControlAction(
   return data;
 }
 
-export async function askAgent(question, stateOrAlerts = {}, maybeAlerts = 0) {
-  const state = typeof stateOrAlerts === "object" ? stateOrAlerts : {};
-  const leakAlerts =
-    typeof stateOrAlerts === "number" ? stateOrAlerts : maybeAlerts;
+export async function askAgent(question, state = {}, leakAlerts = 0) {
   const q = question.toLowerCase();
 
   if (q.includes("leak") || q.includes("alert")) {
@@ -206,4 +203,18 @@ export async function askAgent(question, stateOrAlerts = {}, maybeAlerts = 0) {
     return `Live backend totals: ${state.totalWaterConsumed ?? 0} L consumed and ${state.estimatedWaterSaved ?? 0} L saved.`;
   }
   return `Agent is ${state.agentRunning ? "RUNNING" : "STOPPED"} (${state.mode || "AUTO"}). Moisture: ${state.soilMoisture ?? 0}%, Rain prob: ${state.rainfallProbability ?? 0}%, Flow: ${state.waterFlow ?? 0} L/min, Irrigation: ${state.irrigationStatus ?? "OFF"}.`;
+}
+export async function switchScenario(name) {
+  const res = await fetch(`${AGENT_API}/scenario`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || "Failed to switch scenario");
+  }
+  // Trigger one immediate AI cycle so the dashboard updates right away
+  await fetch(`${AGENT_API}/agent/step`, { method: "POST" }).catch(() => {});
+  return data;
 }
