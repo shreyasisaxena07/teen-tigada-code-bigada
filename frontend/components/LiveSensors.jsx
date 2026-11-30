@@ -1,20 +1,8 @@
-import {
-  Droplets,
-  Thermometer,
-  CloudRain,
-  Waves,
-  Power,
-  Radio,
-} from "lucide-react";
+import { Droplets, Thermometer, CloudRain, Waves, Power, Radio } from "lucide-react";
 
 export default function LiveSensors({ systemState, lastUpdated }) {
-  const {
-    soilMoisture,
-    temperature,
-    rainfallProbability,
-    waterFlow,
-    irrigationStatus,
-  } = systemState;
+  const { soilMoisture, temperature, rainfallProbability, waterFlow, irrigationStatus } =
+    systemState;
 
   const rows = [
     {
@@ -22,11 +10,11 @@ export default function LiveSensors({ systemState, lastUpdated }) {
       reading: `${soilMoisture}%`,
       icon: Droplets,
       badge:
-        soilMoisture < 30
+        soilMoisture < 40
           ? { text: "Dry", cls: "bg-orange-100 text-[#E85D04]" }
           : { text: "Optimal", cls: "bg-[#D8F3DC] text-[#1B4332]" },
       barPct: Math.min(100, Math.max(0, soilMoisture)),
-      barColor: soilMoisture < 30 ? "bg-[#E85D04]" : "bg-[#2D6A4F]",
+      barColor: soilMoisture < 40 ? "bg-[#E85D04]" : "bg-[#2D6A4F]",
     },
     {
       sensor: "Temperature",
@@ -68,12 +56,9 @@ export default function LiveSensors({ systemState, lastUpdated }) {
       <div>
         <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
           <div>
-            <h2 className="text-base font-bold text-[#1B4332]">
-              Live Sensor Monitoring
-            </h2>
+            <h2 className="text-base font-bold text-[#1B4332]">Live Sensor Monitoring</h2>
             <p className="text-xs text-slate-500">
-              Auto-syncs with backend telemetry
-              {lastUpdated ? ` • Updated ${lastUpdated}` : ""}
+              Auto-syncs with backend telemetry{lastUpdated ? ` • Updated ${lastUpdated}` : ""}
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#D8F3DC] text-[#1B4332]">
@@ -93,28 +78,16 @@ export default function LiveSensors({ systemState, lastUpdated }) {
                       <Icon className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-slate-700">
-                        {item.sensor}
-                      </p>
-                      <span
-                        className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[11px] font-semibold ${item.badge.cls}`}
-                      >
+                      <p className="text-sm font-medium text-slate-700">{item.sensor}</p>
+                      <span className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[11px] font-semibold ${item.badge.cls}`}>
                         {item.badge.text}
                       </span>
                     </div>
                   </div>
-
-                  <p className="text-lg font-bold text-[#1B4332] tabular-nums">
-                    {item.reading}
-                  </p>
+                  <p className="text-lg font-bold text-[#1B4332] tabular-nums">{item.reading}</p>
                 </div>
-
-                {/* Progress bar visual */}
                 <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${item.barColor}`}
-                    style={{ width: `${item.barPct}%` }}
-                  />
+                  <div className={`h-full rounded-full transition-all duration-500 ${item.barColor}`} style={{ width: `${item.barPct}%` }} />
                 </div>
               </div>
             );
@@ -122,30 +95,14 @@ export default function LiveSensors({ systemState, lastUpdated }) {
         </div>
       </div>
 
-      {/* Irrigation Status Footer Row */}
       <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div
-            className={`p-2 rounded-lg ${
-              irrigationStatus === "ON"
-                ? "bg-[#1B4332] text-white"
-                : "bg-red-100 text-[#D00000]"
-            }`}
-          >
+          <div className={`p-2 rounded-lg ${irrigationStatus === "ON" ? "bg-[#1B4332] text-white" : "bg-red-100 text-[#D00000]"}`}>
             <Power className="w-4 h-4" />
           </div>
-          <span className="text-sm font-semibold text-slate-700">
-            Irrigation Status
-          </span>
+          <span className="text-sm font-semibold text-slate-700">Irrigation Status</span>
         </div>
-
-        <span
-          className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide ${
-            irrigationStatus === "ON"
-              ? "bg-[#D8F3DC] text-[#1B4332]"
-              : "bg-red-100 text-[#D00000]"
-          }`}
-        >
+        <span className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide ${irrigationStatus === "ON" ? "bg-[#D8F3DC] text-[#1B4332]" : "bg-red-100 text-[#D00000]"}`}>
           {irrigationStatus}
         </span>
       </div>

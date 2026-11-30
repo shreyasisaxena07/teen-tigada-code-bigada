@@ -1,10 +1,4 @@
-import {
-  Droplets,
-  Leaf,
-  Gauge,
-  Power,
-  AlertTriangle,
-} from "lucide-react";
+import { Droplets, Leaf, Gauge, Power, AlertTriangle } from "lucide-react";
 
 export default function OverviewCards({ systemState, leakageSummary }) {
   const {
@@ -38,21 +32,15 @@ export default function OverviewCards({ systemState, leakageSummary }) {
     {
       label: "Current Soil Moisture",
       value: `${soilMoisture}%`,
-      subtext: soilMoisture < 30 ? "Low moisture — needs irrigation" : "Optimal root-zone range",
+      subtext: soilMoisture < 40 ? "Low moisture — needs irrigation" : "Optimal root-zone range",
       icon: Gauge,
-      accent:
-        soilMoisture < 30
-          ? "bg-orange-100 text-[#E85D04]"
-          : "bg-[#D8F3DC] text-[#1B4332]",
-      border: soilMoisture < 30 ? "border-orange-300" : "border-[#D8E2DC]",
+      accent: soilMoisture < 40 ? "bg-orange-100 text-[#E85D04]" : "bg-[#D8F3DC] text-[#1B4332]",
+      border: soilMoisture < 40 ? "border-orange-300" : "border-[#D8E2DC]",
     },
     {
       label: "Irrigation Status",
       value: irrigationStatus,
-      subtext:
-        mode === "EMERGENCY_STOP"
-          ? "Locked by Emergency Stop"
-          : `${mode} control active`,
+      subtext: mode === "EMERGENCY_STOP" ? "Locked by Emergency Stop" : `${mode} control active`,
       icon: Power,
       accent:
         mode === "EMERGENCY_STOP"
@@ -60,21 +48,14 @@ export default function OverviewCards({ systemState, leakageSummary }) {
           : irrigationStatus === "ON"
           ? "bg-[#1B4332] text-white"
           : "bg-slate-100 text-slate-600",
-      border:
-        mode === "EMERGENCY_STOP" ? "border-red-300" : "border-[#D8E2DC]",
+      border: mode === "EMERGENCY_STOP" ? "border-red-300" : "border-[#D8E2DC]",
     },
     {
       label: "Detected Abnormalities",
       value: abnormalities,
-      subtext:
-        abnormalities > 0
-          ? "Possible leakage alerts in DB"
-          : "All monitored pipelines normal",
+      subtext: abnormalities > 0 ? "Alerts reported by backend" : "All monitored pipelines normal",
       icon: AlertTriangle,
-      accent:
-        abnormalities > 0
-          ? "bg-red-100 text-[#D00000]"
-          : "bg-[#D8F3DC] text-[#2D6A4F]",
+      accent: abnormalities > 0 ? "bg-red-100 text-[#D00000]" : "bg-[#D8F3DC] text-[#2D6A4F]",
       border: abnormalities > 0 ? "border-red-300" : "border-[#D8E2DC]",
     },
   ];
@@ -99,9 +80,7 @@ export default function OverviewCards({ systemState, leakageSummary }) {
                   <Icon className="w-4 h-4" />
                 </div>
               </div>
-              <p className="mt-3 text-2xl font-bold text-[#1B4332]">
-                {card.value}
-              </p>
+              <p className="mt-3 text-2xl font-bold text-[#1B4332]">{card.value}</p>
               <p className="mt-1 text-xs text-slate-500">{card.subtext}</p>
             </div>
           );
