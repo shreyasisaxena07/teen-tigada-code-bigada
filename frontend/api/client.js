@@ -1,4 +1,4 @@
-const AGENT_API = "http://127.0.0.1:5001";
+const AGENT_API = import.meta.env.VITE_API_URL || "http://127.0.0.1:5001";
 
 export async function fetchAgentDashboardData() {
   const [homeRes, sensorRes, statusRes, logsRes, alertsRes, analyticsRes] =
